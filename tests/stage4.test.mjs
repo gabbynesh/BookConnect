@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateBook,createStage4Api} from "../stage4-api.mjs";
+const book={title:" Под игото ",author:" Иван Вазов ",genre:"classic",available:true};
+test("valid book is trimmed",()=>assert.deepEqual(validateBook(book),{title:"Под игото",author:"Иван Вазов",genre:"classic",available:true}));
+test("blank title rejected",()=>assert.throws(()=>validateBook({...book,title:"  "})));
+test("blank author rejected",()=>assert.throws(()=>validateBook({...book,author:""})));
+test("invalid genre rejected",()=>assert.throws(()=>validateBook({...book,genre:"x"})));
+test("nonboolean stock rejected",()=>assert.throws(()=>validateBook({...book,available:"false"})));
+test("oversized title rejected",()=>assert.throws(()=>validateBook({...book,title:"a".repeat(201)})));
+test("catalog passes through RPC result (mock)",async()=>{const rows=[{id:1}];const api=createStage4Api({rpc:async name=>{assert.equal(name,"library_catalog");return {data:rows};}});assert.deepEqual(await api.catalog(),rows);});
+test("database errors propagate (mock)",async()=>{const api=createStage4Api({rpc:async()=>({error:{message:"Forbidden"}})});await assert.rejects(api.transition(1,"borrowed"),/Forbidden/);});
+test("unknown session cannot reserve (mock)",async()=>{const api=createStage4Api({auth:{getUser:async()=>({data:{user:null}})}});await assert.rejects(api.reserve(1),/Not signed in/);});
