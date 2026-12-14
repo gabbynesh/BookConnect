@@ -56,12 +56,16 @@ function renderAdmin(){
   for(const r of records){const row=el("div","","my-item");row.append(el("span","#"+r.id+" · "+(adminBooks.find(x=>x.id===r.book_id)?.title||r.book_id)+" · "+({reserved:l("Резервирана","Reserved"),borrowed:l("Заета","Borrowed"),returned:l("Върната","Returned"),cancelled:l("Отказана","Cancelled")}[r.status])));for(const [status,bg,en] of r.status==="reserved"?[["borrowed","Заеми","Check out"],["cancelled","Откажи","Cancel"]]:r.status==="borrowed"?[["returned","Върни","Return"]]:[]){row.append(b(bg,en,()=>run(async()=>{if(!confirm(l("Потвърди промяната?","Confirm change?")))return;await api.transition(r.id,status);editingId=null;await refresh();msg("Запазено.","Saved.");})));}admin.append(row);}
 }
 async function refresh(){
-  const {data}=await client.auth.getSession();
-  current=null;profile=null;mine=[];adminBooks=[];records=[];editingId=null;admin.replaceChildren();document.getElementById("admin").hidden=true;
-  if(data?.session){current=await api.user();profile=await api.profile();mine=await api.mine();}
-  all=await api.catalog();books=all;reservations=[];displayBooks();
-  if(current?.app_metadata?.bookconnect_role==="admin"){adminBooks=await api.allBooks();records=await api.allReservations();}
-  translate();
+  // Clear private views before network requests; failed refresh must not leave another user's data.
+  current=null;profile=null;mine=[];adminBooks=[];records=[];editingId=null;
+  admin.replaceChildren();document.getElementById("admin").hidden=true;
+  closeModal();renderAccount();renderMine();
+  try{
+    const session=await api.session();
+    if(session){current=await api.user();profile=await api.profile();mine=await api.mine();}
+    all=await api.catalog();books=all;reservations=[];displayBooks();
+    if(current?.app_metadata?.bookconnect_role==="admin"){adminBooks=await api.allBooks();records=await api.allReservations();}
+  }finally{translate();}
 }
 let client;
 if(configured){
