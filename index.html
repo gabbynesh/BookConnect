@@ -7,6 +7,7 @@
     <title>BookConnect — Училищна библиотека</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
+    <script type="module" src="stage4-ui.js"></script>
 </head>
 <body>
 
@@ -28,6 +29,7 @@
             </nav>
 
             <div class="nav-right">
+                <a href="#account" class="lang" id="accountLink">Профил</a>
                 <button class="lang active" id="bgBtn"
                         onclick="setLanguage('bg')">BG</button>
                 <button class="lang" id="enBtn"
@@ -280,6 +282,8 @@
             </div>
         </section>
 
+        <section id="account" class="soft"><div class="container" id="accountRoot"></div></section>
+        <section id="admin" hidden><div class="container" id="adminRoot"></div></section>
     </main>
 
     <!-- FOOTER -->
