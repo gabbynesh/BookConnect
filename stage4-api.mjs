@@ -15,6 +15,7 @@ export function createStage4Api(client) {
     signIn: (email,password) => value(client.auth.signInWithPassword({email,password})),
     signOut: () => value(client.auth.signOut()),
     user,
+    async session() { const data=await value(client.auth.getSession()); return data.session; },
     async profile() {
       const u=await user();
       let profile=await value(client.from("profiles").select("id,display_name").eq("id",u.id).maybeSingle());
@@ -23,7 +24,7 @@ export function createStage4Api(client) {
     },
     async updateProfile(display_name) {
       const u=await user();
-      const name=display_name.trim();
+      const name=typeof display_name==="string"?display_name.trim():"";
       if(!name || name.length>80) throw new Error("Invalid name");
       return value(client.from("profiles").update({display_name:name}).eq("id",u.id).select().single());
     },
@@ -51,8 +52,9 @@ export function createStage4Api(client) {
   };
 }
 export function validateBook(input) {
-  const title=String(input.title??"").trim(), author=String(input.author??"").trim();
-  const genre=String(input.genre??"");
+  if(!input || typeof input.title!=="string" || typeof input.author!=="string" || typeof input.genre!=="string") throw new Error("Invalid book");
+  const title=input.title.trim(), author=input.author.trim();
+  const genre=input.genre;
   if(!title||!author||title.length>200||author.length>120||!["classic","children","fantasy","modern"].includes(genre)||typeof input.available!=="boolean") throw new Error("Invalid book");
   return {title,author,genre,available:input.available};
 }
