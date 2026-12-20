@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookConnect — Панел на библиотекаря</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="admin-stage4.css">
+    <script src="theme.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="librarian.js" defer></script>
+  <script src="admin-stage4.js" defer></script>
+</head>
+<body>
+<header><div class="container nav">
+  <a class="logo" href="index.html">📖 Book<span>Connect</span></a>
+  <nav aria-label="Navigation">
+    <a href="index.html" data-i18n="catalog">Каталог</a>
+    <a href="librarian.html" aria-current="page" data-i18n="dashboard">Панел на библиотекаря</a>
+  </nav>
+  <div class="nav-right">
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Тъмен режим" aria-pressed="false">☾ Тъмен режим</button>
+    <button class="lang active" id="bgBtn" type="button">BG</button>
+    <button class="lang" id="enBtn" type="button">EN</button>
+  </div>
+</div></header>
+<main class="container stage-two">
+  <div class="section-title">
+    <div><h1 data-i18n="dashboard">Панел на библиотекаря</h1>
+      <p data-i18n="intro">Данни от Supabase за книги и налични екземпляри.</p></div>
+    <button class="btn btn-outline" id="refreshBtn" type="button" data-i18n="refresh">Обнови</button>
+  </div>
+  <p id="dbStatus" role="status" aria-live="polite"></p>
+  <section class="stats-grid" aria-label="Library statistics">
+    <article class="stat-card"><span data-i18n="genres">Жанрове</span><strong id="genreCount">—</strong></article>
+    <article class="stat-card"><span data-i18n="books">Книги</span><strong id="bookCount">—</strong></article>
+    <article class="stat-card"><span data-i18n="total">Всички екземпляри</span><strong id="totalCount">—</strong></article>
+    <article class="stat-card"><span data-i18n="available">Налични</span><strong id="availableCount">—</strong></article>
+  </section>
+  <section class="panel" aria-labelledby="inventoryTitle">
+    <h2 id="inventoryTitle" data-i18n="inventory">Каталог и наличности</h2>
+    <div class="table-scroll"><table class="inventory-table">
+      <thead><tr>
+        <th scope="col" data-i18n="title">Заглавие</th>
+        <th scope="col" data-i18n="author">Автор</th>
+        <th scope="col" data-i18n="genre">Жанр</th>
+        <th scope="col" data-i18n="total">Всички екземпляри</th>
+        <th scope="col" data-i18n="available">Налични</th>
+      </tr></thead><tbody id="inventoryRows"></tbody>
+    </table></div>
+  </section>
+  <section class="panel" aria-labelledby="accessTitle">
+    <h2 id="accessTitle" data-i18n="staff">Вход за библиотекар</h2>
+    <p data-i18n="accessHelp">Прегледът е публичен, но добавянето на книга е достъпно само за одобрен библиотекар.</p>
+    <form id="loginForm" class="form-grid">
+      <label><span data-i18n="email">Имейл</span><input id="email" type="email" autocomplete="username" required></label>
+      <label><span data-i18n="password">Парола</span><input id="password" type="password" autocomplete="current-password" required></label>
+      <button id="loginBtn" class="btn" type="submit" data-i18n="login">Вход</button>
+    </form>
+    <p id="authStatus" role="status" aria-live="polite"></p>
+    <p><a href="index.html#account" data-i18n="registerLink">Нямаш профил? Регистрирай се в каталога</a></p>
+    <p id="staffAuthHelp" data-i18n="staffAuthHelp">Регистрацията създава обикновен профил. За управление на книгите е необходима роля библиотекар или администратор.</p>
+    <button type="button" id="staffResetPassword" class="btn btn-outline" data-i18n="staffForgotPassword">Забравена парола?</button>
+    <button id="logoutBtn" class="btn btn-outline" type="button" hidden data-i18n="logout">Изход</button>
+  </section>
+  <section class="panel" id="addPanel" aria-labelledby="addTitle" hidden>
+    <h2 id="addTitle" data-i18n="add">Добави книга</h2>
+    <form id="addBookForm" class="form-grid">
+      <label><span data-i18n="titleBg">Заглавие (BG)</span><input id="titleBg" maxlength="200" required></label>
+      <label><span data-i18n="titleEn">Заглавие (EN)</span><input id="titleEn" maxlength="200" required></label>
+      <label><span data-i18n="authorBg">Автор (BG)</span><input id="authorBg" maxlength="200" required></label>
+      <label><span data-i18n="authorEn">Автор (EN)</span><input id="authorEn" maxlength="200" required></label>
+      <label><span data-i18n="genre">Жанр</span><select id="addGenre" required></select></label>
+      <label><span data-i18n="inventory">Инвентарен номер</span><input id="inventoryNumber" maxlength="60" required></label>
+      <button class="btn" type="submit" id="saveBtn" data-i18n="save">Запази книга</button>
+    </form>
+    <p data-i18n="writeNote">Записът се извършва чрез защитена функция в Supabase след прилагане на SQL миграцията.</p>
+  </section>
+
+  <!-- Stage 4: visible only after a real administrator logs in; SQL checks roles independently. -->
+  <section class="panel stage4-admin" id="adminPanel" aria-labelledby="adminTitle" hidden>
+    <div class="section-title"><div><h2 id="adminTitle" data-admin-bg="Администрация" data-admin-en="Administration">Администрация</h2><p data-admin-bg="Управление на книги, екземпляри и резервации" data-admin-en="Manage books, copies and reservations">Управление на книги, екземпляри и резервации</p></div><button class="btn btn-outline" type="button" id="adminRefresh">Обнови</button></div>
+    <p id="adminStatus" role="status" aria-live="polite"></p>
+    <label class="admin-search-label" for="adminSearch">Търси книга</label>
+    <input id="adminSearch" type="search" placeholder="Търси по заглавие или автор">
+    <div class="table-scroll"><table class="inventory-table">
+      <thead><tr><th>Заглавие / Title</th><th>Жанр / Genre</th><th>Екземпляри / Copies</th><th>Действия / Actions</th></tr></thead>
+      <tbody id="adminBooksRows"></tbody>
+    </table></div>
+    <form id="adminEditForm" class="form-grid admin-edit" hidden>
+      <h3 id="adminEditHeading">Редакция на книга</h3>
+      <input id="adminEditId" type="hidden">
+      <label>Заглавие (BG)<input id="adminTitleBg" required maxlength="200"></label>
+      <label>Title (EN)<input id="adminTitleEn" required maxlength="200"></label>
+      <label>Автор (BG)<input id="adminAuthorBg" required maxlength="200"></label>
+      <label>Author (EN)<input id="adminAuthorEn" required maxlength="200"></label>
+      <label>Жанр / Genre<select id="adminGenre" required></select></label>
+      <div class="admin-actions"><button class="btn" type="submit" id="adminSave">Запази</button><button class="btn btn-outline" type="button" id="adminEditCancel">Отказ</button></div>
+    </form>
+    <h3 id="adminCopiesHeading" data-admin-bg="Екземпляри" data-admin-en="Copies">Екземпляри</h3>
+    <form id="adminAddCopy" class="form-grid">
+      <label><span data-admin-bg="Книга" data-admin-en="Book">Книга</span><select id="adminCopyBook" required></select></label>
+      <label><span data-admin-bg="Инвентарен номер" data-admin-en="Inventory number">Инвентарен номер</span><input id="adminCopyNumber" maxlength="60" required></label>
+      <button type="submit" class="btn" id="adminCopyCreate" data-admin-bg="Добави екземпляр" data-admin-en="Add copy">Добави екземпляр</button>
+    </form>
+    <p class="admin-help">Можеш да променяш само свободен ↔ зает. Резервираните се управляват през резервациите.</p>
+    <div class="table-scroll"><table class="inventory-table">
+      <thead><tr><th>Инвентарен №</th><th>Книга</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody id="adminCopiesRows"></tbody>
+    </table></div>
+    <h3 id="adminReservationsHeading" data-admin-bg="Резервации" data-admin-en="Reservations">Резервации / Reservations</h3>
+    <div class="table-scroll"><table class="inventory-table">
+      <thead><tr><th>ID</th><th>Книга</th><th>Потребител</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody id="adminReservationsRows"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer><div class="container footer-inner"><strong>📖 BookConnect</strong><p>© 2026 BookConnect</p></div></footer>
+</body></html>

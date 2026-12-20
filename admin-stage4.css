@@ -1,0 +1,21 @@
+
+/* Stage 4 administrative controls: inherit the BookConnect light/dark palette. */
+.stage4-admin[hidden],.admin-edit[hidden] {display:none!important}
+.stage4-admin h3 {margin:25px 0 12px}
+.stage4-admin .section-title {margin-bottom:10px}
+.stage4-admin .section-title p {margin:4px 0}
+.stage4-admin #adminStatus {padding:10px 0;min-height:36px}
+.admin-search-label {display:block;margin-bottom:8px;font-weight:700}
+#adminSearch {width:100%;margin-bottom:18px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bc-control,#fff);color:var(--bc-foreground,#102344)}
+.stage4-admin .inventory-table td {vertical-align:middle}
+.stage4-admin .inventory-table td:last-child {white-space:nowrap}
+.stage4-admin .inventory-table button {padding:8px 11px;margin:2px;font-size:13px}
+.stage4-admin .admin-delete {background:#a22235;color:#fff}
+.stage4-admin .admin-delete:hover {background:#7c1727}
+.stage4-admin .admin-edit {margin-top:20px;padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--light)}
+.stage4-admin .admin-edit h3 {grid-column:1/-1;margin:0}
+.stage4-admin .admin-edit input,.stage4-admin .admin-edit select {min-width:0}
+.stage4-admin .admin-actions {display:flex;align-items:end;gap:8px}
+.admin-help {color:var(--muted);font-size:14px}
+.stage4-admin .inventory-table select {padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bc-control,#fff);color:var(--bc-foreground,#102344)}
+@media(max-width:700px){.stage4-admin .admin-actions {flex-wrap:wrap}}

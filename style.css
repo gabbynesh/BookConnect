@@ -544,3 +544,149 @@ footer p {
     }
 }
 
+
+/* Stage 2 — second screen */
+.stage-two {padding-top:50px;padding-bottom:75px;min-height:70vh}
+.stage-two .section-title {align-items:flex-start}
+.stage-two h1 {font-size:clamp(28px,4vw,42px);margin:0 0 14px}
+.stage-two p {line-height:1.6}
+.stats-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 35px}
+.stat-card {display:flex;flex-direction:column;gap:14px;background:var(--light);border:1px solid var(--border);border-radius:14px;padding:24px}
+.stat-card strong {font-size:36px;color:var(--blue)}
+.panel {border:1px solid var(--border);border-radius:14px;padding:24px;margin:22px 0}
+.panel h2 {margin-bottom:20px}
+.table-scroll {overflow-x:auto}
+.inventory-table {border-collapse:collapse;width:100%;min-width:600px;text-align:left}
+.inventory-table th,.inventory-table td {padding:15px 12px;border-bottom:1px solid var(--border)}
+.inventory-table th {background:var(--light)}
+.form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.form-grid label {display:flex;flex-direction:column;gap:7px;font-weight:600}
+.form-grid input,.form-grid select {border:1px solid var(--border);border-radius:8px;padding:12px;width:100%;background:white}
+.form-grid button {align-self:end}
+[hidden] {display:none !important}
+@media(max-width:700px) {
+  .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid {grid-template-columns:1fr}
+  .stage-two .section-title {flex-wrap:wrap}
+}
+@media(max-width:390px) {
+  .stats-grid {grid-template-columns:1fr}
+  .panel {padding:16px}
+}
+
+/* Homepage CTA alignment fix (2026-11-23) */
+.hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+.hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 47px;
+    border-radius: 10px;
+    background: #fff;
+    color: #1555b3;
+    white-space: nowrap;
+}
+.hero-secondary:hover {
+    background: #edf3ff;
+}
+.hero-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 47px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+.hero-text-link:hover {
+    color: #d9e6ff;
+}
+.hero-eyebrow {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    margin-bottom: 17px;
+}
+@media (max-width: 600px) {
+    .hero-cta { gap: 10px; }
+    .hero-secondary { white-space: normal; }
+}
+
+/* Catalog introduction and account link */
+.catalog-lead {
+    margin: -10px 0 20px;
+    max-width: 760px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+.catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: -6px 0 18px;
+    font-size: 14px;
+}
+.catalog-toolbar a {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.catalog-toolbar a:hover { text-decoration-thickness: 2px; }
+@media (max-width: 600px) {
+    .catalog-toolbar { align-items: flex-start; }
+}
+
+/* Catalog: ensure intro and action link have clear, intentional layout. */
+.catalog-lead { margin: 0 0 18px; color: var(--muted); line-height: 1.55; }
+.catalog-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 22px; }
+.catalog-toolbar a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.catalog-toolbar a:hover { text-decoration: underline; }
+.book-cover { display: block; object-fit: cover; }
+@media (max-width: 600px) { .catalog-toolbar { margin-bottom: 18px; } }
+
+/* Personal library additions: inherit the existing theme and button styles. */
+#personalLibrary { display:grid; gap:12px; }
+#personalLibrary h3, #personalDetails h3 { margin-top:12px; }
+.personal-row { display:flex; flex-wrap:wrap; gap:8px; }
+#personalLibrary input, #personalDetails select, #personalDetails textarea, #personalDetails input { max-width:100%; color:inherit; font:inherit; }
+#personalLibrary input[type=number] { width:80px; }
+#personalLibrary progress { width:100%; max-width:360px; }
+#personalDetails { display:grid; gap:10px; margin-top:16px; }
+#personalDetails textarea { min-height:80px; resize:vertical; }
+.book-card button[aria-pressed=true] { color:#e85b79; }
+#bookModal .modal-content { max-height:90vh; overflow-y:auto; }
+
+/* Compact personal dashboard */
+#personalLibrary { gap:10px; }
+#personalLibrary > p { margin:0; font-size:13px; color:var(--muted); }
+.personal-tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+.personal-tabs .btn { padding:9px 14px; font-size:14px; background:transparent; color:inherit; border:1px solid transparent; }
+.personal-tabs .btn[aria-pressed=true] { background:var(--blue); color:white; }
+.personal-tabs .btn:hover:not([aria-pressed=true]) { border-color:var(--border); }
+.personal-panel { border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.personal-panel h3 { flex-basis:100%; margin:0!important; font-size:18px; }
+.personal-panel .personal-row { flex-basis:100%; }
+.personal-panel p { margin:0; }
+.personal-panel .btn { padding:9px 14px; font-size:14px; }
+.personal-premium { border-left:4px solid #c59a42; }
+.personal-premium > p:first-of-type { flex-basis:100%; font-size:14px; }
+#personalDetails { border-top:1px solid var(--border); padding-top:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#personalDetails h3,#personalDetails textarea,#personalDetails p { grid-column:1/-1; margin:0; }
+#personalDetails .btn { padding:9px 12px; font-size:13px; text-align:center; }
+#personalDetails textarea,#personalDetails select,#personalLibrary input { border:1px solid var(--border); border-radius:8px; padding:8px; background:transparent; }
+.book-card { position:relative; }
+.book-card > button[aria-pressed] { position:absolute; top:12px; right:12px; width:38px; height:38px; padding:0; border-radius:50%; background:white; color:#b52d52; border:1px solid #ead7df; font-size:22px; box-shadow:0 2px 8px #0002; }
+@media(max-width:600px){ .personal-panel { padding:12px; } .personal-tabs .btn { padding:8px 10px; font-size:13px; } #personalDetails { grid-template-columns:1fr; } }

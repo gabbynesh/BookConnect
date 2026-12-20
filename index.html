@@ -6,8 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BookConnect — Училищна библиотека</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
-    <script type="module" src="stage4-ui.js"></script>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="editorial.css">
+    <script src="theme.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+    <script src="personal-library.js?v=1" defer></script>
+    <script src="script.js?v=20261125-personal" defer></script>
 </head>
 <body>
 
@@ -15,12 +19,15 @@
     <header>
         <div class="container nav">
             <a class="logo" href="#home">
-                📖 Book<span>Connect</span>
+                Book<span>Connect</span>
             </a>
 
-            <nav>
-                <a href="#home" data-i18n="home">Начало</a>
+            <button type="button" class="mobile-nav-toggle" aria-label="Меню / Menu" aria-controls="mainNavigation" aria-expanded="false" onclick="this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'))"><span aria-hidden="true">☰</span></button>
+            <nav id="mainNavigation" onclick="if(event.target.closest('a')) document.querySelector('.mobile-nav-toggle').setAttribute('aria-expanded','false')">
+                
                 <a href="#catalog" data-i18n="catalog">Каталог</a>
+                <a href="#personalLibrary" data-i18n="personalNav">Моята библиотека</a>
+                
                 <a href="#myBooks"
                    onclick="showMyBooks()"
                    data-i18n="myBooks">Моите книги</a>
@@ -29,11 +36,23 @@
             </nav>
 
             <div class="nav-right">
-                <a href="#account" class="lang" id="accountLink">Профил</a>
-                <button class="lang active" id="bgBtn"
-                        onclick="setLanguage('bg')">BG</button>
-                <button class="lang" id="enBtn"
-                        onclick="setLanguage('en')">EN</button>
+                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Тъмен режим" aria-pressed="false">☾ Тъмен режим</button>
+                <details class="editorial-menu language-menu" id="languageMenu">
+                    <summary aria-label="Language / Език"><span id="currentLanguage">BG</span></summary>
+                    <div class="editorial-menu-links">
+                        <button type="button" class="lang active" id="bgBtn" onclick="setLanguage('bg');this.closest('details').open=false">Български · BG</button>
+                        <button type="button" class="lang" id="enBtn" onclick="setLanguage('en');this.closest('details').open=false">English · EN</button>
+                    </div>
+                </details>
+                <details class="editorial-menu profile-menu">
+                    <summary aria-label="Profile / Профил"><span id="profileAvatar" class="profile-avatar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span></summary>
+                    <div class="editorial-menu-links">
+                        <a href="#account" data-i18n="accountTitle" onclick="this.closest('details').open=false">Профил</a>
+                        <a href="#personalLibrary" data-i18n="personalNav" onclick="this.closest('details').open=false">Моята библиотека</a>
+                        <a href="#myBooks" data-i18n="myBooks" onclick="showMyBooks();this.closest('details').open=false">Моите книги</a>
+                        <a href="librarian.html" data-i18n="librarianNav">Библиотекар</a>
+                    </div>
+                </details>
             </div>
         </div>
     </header>
@@ -42,7 +61,8 @@
 
         <!-- НАЧАЛНА СЕКЦИЯ -->
         <div class="hero" id="home">
-            <div class="container">
+            <div class="container editorial-hero"><div class="editorial-copy">
+                <div class="hero-eyebrow" data-i18n="heroEyebrow">НОВО · ЕТАП 3 · РЕАЛНИ РЕЗЕРВАЦИИ</div>
                 <h1 data-i18n="welcome">
                     Добре дошъл в BookConnect
                 </h1>
@@ -52,129 +72,10 @@
                     от училищната библиотека.
                 </p>
 
-                <div class="search-box">
-                    <input
-                        id="heroSearch"
-                        type="search"
-                        data-placeholder="searchPlaceholder"
-                        placeholder="Търси книга по заглавие, автор или тема..."
-                    >
-
-                    <button class="btn"
-                            onclick="heroSearch()"
-                            data-i18n="search">
-                        Търси
-                    </button>
-                </div>
+                <div class="hero-cta"><a class="btn" href="#catalog" data-i18n="browse">Разгледай каталога</a><a class="btn btn-outline" href="#personalLibrary" data-i18n="personalNav">Моята библиотека</a></div>
+                </div><div class="editorial-photo" role="img" aria-label="Library"></div>
             </div>
         </div>
-
-        <!-- БЪРЗИ ДЕЙСТВИЯ -->
-        <section>
-            <div class="container quick-grid">
-
-                <a class="quick-card" href="#catalog">
-                    <div class="symbol">📖</div>
-                    <h3 data-i18n="browse">
-                        Разгледай каталога
-                    </h3>
-                    <p data-i18n="browseDesc">
-                        Открий интересни книги
-                    </p>
-                </a>
-
-                <a class="quick-card" href="#catalog">
-                    <div class="symbol">📅</div>
-                    <h3 data-i18n="reserve">
-                        Резервирай книга
-                    </h3>
-                    <p data-i18n="reserveDesc">
-                        Запази книга онлайн
-                    </p>
-                </a>
-
-                <a class="quick-card" href="#how">
-                    <div class="symbol">📚</div>
-                    <h3 data-i18n="borrow">
-                        Заеми книга
-                    </h3>
-                    <p data-i18n="borrowDesc">
-                        Вземи книга от библиотеката
-                    </p>
-                </a>
-
-                <a class="quick-card" href="#myBooks"
-                   onclick="showMyBooks()">
-                    <div class="symbol">📊</div>
-                    <h3 data-i18n="stats">
-                        Моите книги
-                    </h3>
-                    <p data-i18n="statsDesc">
-                        Проследи резервациите си
-                    </p>
-                </a>
-
-            </div>
-        </section>
-
-        <!-- КАТАЛОГ -->
-        <section id="catalog">
-            <div class="container">
-
-                <div class="section-title">
-                    <h2 data-i18n="newBooks">
-                        Книги в каталога
-                    </h2>
-                </div>
-
-                <div class="filters">
-                    <input
-                        id="catalogSearch"
-                        type="search"
-                        data-placeholder="filterPlaceholder"
-                        placeholder="Търси по заглавие или автор..."
-                    >
-
-                    <select id="genreFilter">
-                        <option value="all" data-i18n="allGenres">
-                            Всички жанрове
-                        </option>
-                        <option value="classic" data-i18n="classic">
-                            Класика
-                        </option>
-                        <option value="children" data-i18n="children">
-                            Детска литература
-                        </option>
-                        <option value="fantasy" data-i18n="fantasy">
-                            Фентъзи
-                        </option>
-                        <option value="modern" data-i18n="modern">
-                            Съвременна
-                        </option>
-                    </select>
-
-                    <select id="availabilityFilter">
-                        <option value="all" data-i18n="allBooks">
-                            Всички книги
-                        </option>
-                        <option value="available" data-i18n="availableOnly">
-                            Само налични
-                        </option>
-                    </select>
-                </div>
-
-                <!-- КНИГИТЕ СЕ ЗАРЕЖДАТ ОТ JAVASCRIPT -->
-                <div class="book-grid" id="bookGrid"></div>
-
-                <p class="empty"
-                   id="noResults"
-                   style="display:none"
-                   data-i18n="noResults">
-                    Няма намерени книги.
-                </p>
-
-            </div>
-        </section>
 
         <!-- КАК РАБОТИ -->
         <section class="soft" id="how">
@@ -227,21 +128,162 @@
                         </p>
                     </div>
 
+                    <div class="step">
+                        <div class="step-number" aria-hidden="true">♡</div>
+                        <h3 data-i18n="step5">5. Добави в любими</h3>
+                        <p data-i18n="step5Desc">Запази любимите си книги в личната си библиотека, за да ги намираш лесно по всяко време.</p>
+                    </div>
+
                 </div>
             </div>
         </section>
 
-        <!-- МОИТЕ РЕЗЕРВАЦИИ -->
-        <section id="myBooks">
+        <!-- КАТАЛОГ -->
+        <section id="catalog">
             <div class="container">
 
-                <h2 data-i18n="myReservations">
+                <div class="section-title">
+                    <h2 data-i18n="newBooks">
+                        Книги в каталога
+                    </h2>
+                </div>
+
+                <p class="catalog-lead" data-i18n="catalogLead">Избери книга и я резервирай онлайн — наличността се актуализира директно от базата данни.</p>
+                <div class="filters">
+                    <input
+                        id="catalogSearch"
+                        list="catalogSuggestions"
+                        type="search"
+                        data-placeholder="filterPlaceholder"
+                        placeholder="Търси по заглавие или автор..."
+                    >
+
+                    <datalist id="catalogSuggestions"></datalist>
+                    <select id="genreFilter">
+                        <option value="all" data-i18n="allGenres">
+                            Всички жанрове
+                        </option>
+                        <option value="classic" data-i18n="classic">
+                            Класика
+                        </option>
+                        <option value="children" data-i18n="children">
+                            Детска литература
+                        </option>
+                        <option value="fantasy" data-i18n="fantasy">
+                            Фентъзи
+                        </option>
+                        <option value="modern" data-i18n="modern">
+                            Съвременна
+                        </option>
+                    </select>
+
+                    <select id="availabilityFilter">
+                        <option value="all" data-i18n="allBooks">
+                            Всички книги
+                        </option>
+                        <option value="available" data-i18n="availableOnly">
+                            Само налични
+                        </option>
+                    </select>
+                </div>
+
+                <div class="catalog-toolbar"><span id="resultSummary" role="status" aria-live="polite"></span><a href="#account" data-i18n="catalogAccountLink">Резервирай с профил →</a></div>
+                <!-- КНИГИТЕ СЕ ЗАРЕЖДАТ ОТ JAVASCRIPT -->
+                <div class="book-grid" id="bookGrid"></div>
+
+                <p class="empty"
+                   id="noResults"
+                   style="display:none"
+                   data-i18n="noResults">
+                    Няма намерени книги.
+                </p>
+
+            </div>
+        </section>
+
+        <section class="soft"><div class="container" id="personalLibrary"></div></section>
+        <!-- БЪРЗИ ДЕЙСТВИЯ -->
+        <section>
+            <div class="container quick-grid">
+
+                <a class="quick-card" href="#catalog">
+                    <div class="symbol">📖</div>
+                    <h3 data-i18n="browse">
+                        Разгледай каталога
+                    </h3>
+                    <p data-i18n="browseDesc">
+                        Открий интересни книги
+                    </p>
+                </a>
+
+                <a class="quick-card" href="#catalog">
+                    <div class="symbol">📅</div>
+                    <h3 data-i18n="reserve">
+                        Резервирай книга
+                    </h3>
+                    <p data-i18n="reserveDesc">
+                        Запази книга онлайн
+                    </p>
+                </a>
+
+                <a class="quick-card" href="#how">
+                    <div class="symbol">📚</div>
+                    <h3 data-i18n="borrow">
+                        Заеми книга
+                    </h3>
+                    <p data-i18n="borrowDesc">
+                        Вземи книга от библиотеката
+                    </p>
+                </a>
+
+                <a class="quick-card" href="#myBooks"
+                   onclick="showMyBooks()">
+                    <div class="symbol">📊</div>
+                    <h3 data-i18n="stats">
+                        Моите книги
+                    </h3>
+                    <p data-i18n="statsDesc">
+                        Проследи резервациите си
+                    </p>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- STAGE 3 — ACCOUNT AND REAL SUPABASE RESERVATIONS -->
+        <section class="soft account-section" id="account">
+          <div class="container">
+            <h2 data-i18n="accountTitle">Профил и резервации</h2>
+            <p data-i18n="accountHelp">Регистрирай се или влез, за да резервираш реални екземпляри от Supabase.</p>
+            <form id="accountForm" class="form-grid stage-three-form">
+              <label><span data-i18n="accountEmail">Имейл</span><input type="email" id="accountEmail" autocomplete="email" required></label>
+              <label><span data-i18n="accountPassword">Парола</span><input type="password" id="accountPassword" minlength="6" autocomplete="current-password" required></label>
+              <button type="submit" id="signInBtn" class="btn" data-i18n="signIn">Вход</button>
+              <button type="button" id="signUpBtn" class="btn btn-outline" data-i18n="signUp">Регистрация</button>
+              <button type="button" id="resendConfirmationBtn" class="btn btn-outline" data-i18n="resendConfirmation">Изпрати потвърждение отново</button>
+              <button type="button" id="resetPasswordBtn" class="btn btn-outline" data-i18n="forgotPassword">Забравена парола?</button>
+            </form>
+            <p id="accountStatus" role="status" aria-live="polite"></p>
+            <p id="authHelpStatus" role="status" aria-live="polite"></p>
+            <form id="newPasswordForm" class="form-grid" hidden>
+              <label><span data-i18n="newPasswordLabel">Нова парола (поне 6 символа)</span><input id="newPasswordValue" type="password" minlength="6" autocomplete="new-password" required></label>
+              <button type="submit" class="btn" data-i18n="changePassword">Запази новата парола</button>
+            </form>
+            <button type="button" id="signOutBtn" class="btn btn-outline" hidden data-i18n="signOut">Изход</button>
+          </div>
+        </section>
+
+
+        <!-- МОИТЕ РЕЗЕРВАЦИИ -->
+        <section id="myBooks" class="reservations-section">
+            <div class="container">
+
+                <span class="section-kicker" data-i18n="myBooksKicker">МОЯТА БИБЛИОТЕКА</span>\n                <h2 data-i18n="myReservations">
                     Моите резервации
                 </h2>
 
                 <p data-i18n="demoNote">
-                    Демонстрационни резервации,
-                    запазени само в този браузър.
+                    Реални резервации в Supabase за влезлия потребител.
                 </p>
 
                 <div id="reservationList"></div>
@@ -282,8 +324,6 @@
             </div>
         </section>
 
-        <section id="account" class="soft"><div class="container" id="accountRoot"></div></section>
-        <section id="admin" hidden><div class="container" id="adminRoot"></div></section>
     </main>
 
     <!-- FOOTER -->
@@ -334,6 +374,7 @@
                     onclick="reserveSelected()">
                 Резервирай книга
             </button>
+            <div id="personalDetails"></div>
 
         </div>
     </div>
