@@ -22,6 +22,7 @@ function setLanguage(next) {
   render();
   updateAuth();
   window.BookConnectAdmin?.updateLanguage?.(next);
+  window.BookConnectLoans?.updateLanguage?.(next);
 }
 function render(){
   $("genreCount").textContent = genres.length;
@@ -73,10 +74,11 @@ function updateAuth(){
   $("addPanel").hidden=!allowed;
   $("authStatus").textContent = !sessionUser?t("signedOut"):(allowed?t("signedIn"):t("noPermission"));
   window.BookConnectAdmin?.updateAuth?.(sessionUser);
+  window.BookConnectLoans?.updateAuth?.(sessionUser);
 }
 $("bgBtn").addEventListener("click",()=>setLanguage("bg"));
 $("enBtn").addEventListener("click",()=>setLanguage("en"));
-$("refreshBtn").addEventListener("click",loadData);
+$("refreshBtn").addEventListener("click",()=>{loadData();window.BookConnectLoans?.refresh?.();});
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
   $("loginBtn").disabled=true;
@@ -140,3 +142,4 @@ db.auth.onAuthStateChange((_event,session)=>{
   sessionUser=session?.user||null;
   updateAuth();
 });
+
