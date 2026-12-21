@@ -192,13 +192,16 @@ function remainingCopies(book) {
   return Math.max(0, book.copies);
 }
 function hasReservation(bookId) {
-  return reservations.some(item => item.book_id === bookId && item.status === "active");
+  return reservations.some(item => item.book_id === bookId && ["active","borrowed"].includes(item.status));
 }
 async function loadReservations() {
   if (!currentUser) { reservations = []; renderReservations(); renderBooks(); return; }
-  const {data,error} = await db.from("reservations")
-    .select("id,book_id,copy_id,status,created_at")
-    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  const userId=currentUser.id;
+  const query=fields=>db.from("reservations").select(fields)
+    .eq("user_id",userId).order("created_at",{ascending:false});
+  let {data,error}=await query("id,book_id,copy_id,status,created_at,due_at");
+  if(error?.code==="42703")({data,error}=await query("id,book_id,copy_id,status,created_at"));
+  if(currentUser?.id!==userId)return;
   if (error) { console.error(error); showNotice(t("reservationError")+error.message); return; }
   reservations = data || [];
   renderReservations(); renderBooks();
@@ -615,15 +618,20 @@ function renderReservations() {
     title.textContent=book ? book.title[language] : "#"+reservation.book_id;
     const status=document.createElement("p");
     const active=reservation.status==="active";
-    status.textContent=t(active?"reserved":"cancelledStatus") + " · #"+reservation.id;
-    info.append(title,status);
-    const button=document.createElement("button");
-    button.className="btn btn-outline";
-    button.textContent=t(active?"cancel":"removeHistory");
-    button.addEventListener("click",()=>active
-      ? cancelReservation(reservation.id)
-      : deleteCancelledReservation(reservation.id));
-    row.append(info,button);container.append(row);
+    const state=reservation.status;
+    const loanLabels=language==="en"?{borrowed:"On loan",returned:"Returned",due:"Due",overdue:"Overdue"}:{borrowed:"Заета",returned:"Върната",due:"Срок",overdue:"Просрочена"};
+    const overdue=state==="borrowed"&&reservation.due_at&&new Date(reservation.due_at).getTime()<Date.now();
+    status.textContent=(active?t("reserved"):state==="cancelled"?t("cancelledStatus"):loanLabels[state]||state)+" · #"+reservation.id;
+    if(state==="borrowed"&&reservation.due_at)status.textContent+=" · "+loanLabels.due+": "+new Date(reservation.due_at).toLocaleString(language==="en"?"en-GB":"bg-BG")+(overdue?" · "+loanLabels.overdue:"");
+    info.append(title,status);row.append(info);
+    if(active||state==="cancelled"){
+      const button=document.createElement("button");
+      button.className="btn btn-outline";
+      button.textContent=t(active?"cancel":"removeHistory");
+      button.addEventListener("click",()=>active?cancelReservation(reservation.id):deleteCancelledReservation(reservation.id));
+      row.append(button);
+    }
+    container.append(row);
   }
 }
 function showMyBooks() {
@@ -818,3 +826,4 @@ db.auth.getUser().then(({data,error})=>{
   loadReservations();
   personalLibrary.syncFavorites();
 });
+
