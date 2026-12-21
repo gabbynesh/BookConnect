@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="librarian.js" defer></script>
   <script src="admin-stage4.js" defer></script>
+  <script src="librarian-loans.js" defer></script>
 </head>
 <body>
 <header><div class="container nav">
@@ -78,6 +79,22 @@
     <p data-i18n="writeNote">Записът се извършва чрез защитена функция в Supabase след прилагане на SQL миграцията.</p>
   </section>
 
+  <section class="panel" id="loanPanel" aria-labelledby="loanTitle" hidden>
+    <div class="section-title"><div><h2 id="loanTitle" data-loan="title">Заемане и връщане</h2><p data-loan="help">Предай резервирана книга, определи срок и отбележи връщането ѝ.</p></div><button class="btn btn-outline" type="button" id="loanRefresh" data-loan="refresh">Обнови</button></div>
+    <p id="loanStatus" role="status" aria-live="polite"></p>
+    <div class="stats-grid">
+      <article class="stat-card"><span data-loan="active">Резервирани</span><strong id="loanCountactive">0</strong></article>
+      <article class="stat-card"><span data-loan="borrowed">Заети</span><strong id="loanCountborrowed">0</strong></article>
+      <article class="stat-card"><span data-loan="overdue">Просрочени</span><strong id="loanCountoverdue">0</strong></article>
+    </div>
+    <div class="form-grid">
+      <label><span data-loan="days">Срок (дни)</span><input id="loanDays" type="number" min="1" max="60" step="1" value="14"></label>
+      <label><span data-loan="filter">Статус</span><select id="loanFilter"><option value="all" data-loan="all">Всички</option><option value="active" data-loan="active">Резервирани</option><option value="borrowed" data-loan="borrowed">Заети</option><option value="overdue" data-loan="overdue">Просрочени</option><option value="returned" data-loan="returned">Върнати</option><option value="cancelled" data-loan="cancelled">Отменени</option></select></label>
+      <label><span data-loan="search">Търси по книга, инвентарен № или резервация</span><input type="search" id="loanSearch"></label>
+    </div>
+    <div class="table-scroll"><table class="inventory-table"><thead><tr><th data-loan="book">Книга</th><th data-loan="reader">Читател / резервация</th><th data-loan="inventory">Инв. №</th><th data-loan="due">Срок</th><th data-loan="status">Статус</th><th data-loan="action">Действие</th></tr></thead><tbody id="loanRows"></tbody></table></div>
+  </section>
+
   <!-- Stage 4: visible only after a real administrator logs in; SQL checks roles independently. -->
   <section class="panel stage4-admin" id="adminPanel" aria-labelledby="adminTitle" hidden>
     <div class="section-title"><div><h2 id="adminTitle" data-admin-bg="Администрация" data-admin-en="Administration">Администрация</h2><p data-admin-bg="Управление на книги, екземпляри и резервации" data-admin-en="Manage books, copies and reservations">Управление на книги, екземпляри и резервации</p></div><button class="btn btn-outline" type="button" id="adminRefresh">Обнови</button></div>
@@ -118,3 +135,4 @@
 </main>
 <footer><div class="container footer-inner"><strong>📖 BookConnect</strong><p>© 2026 BookConnect</p></div></footer>
 </body></html>
+
